@@ -10,6 +10,12 @@ const routes = [
     component: () => import('../views/auth/LoginView.vue'),
     meta: { requiresAuth: false, layout: 'blank' },
   },
+  {
+    path: '/verify-patient/:code',
+    name: 'PatientVerification',
+    component: () => import('../modules/PatientManagement/views/PatientVerification.vue'),
+    meta: { requiresAuth: false, layout: 'blank' },
+  },
 
   // Protected routes
   {

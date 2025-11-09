@@ -2,8 +2,8 @@
 import { onMounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { usePatientStore } from '../stores/patientStore'
-import { getStatusLabel, getStatusColor } from '../../../constants/enums'
-import PatientDocumentUpload from '../components/PatientDocumentUpload.vue'
+import { getStatusLabel, getStatusColor, getGenderLabel, getBloodTypeLabel } from '../../../constants/enums'
+import DocumentUpload from '../components/DocumentUpload.vue'
 import PatientIDCard from '../components/PatientIDCard.vue'
 
 const router = useRouter()
@@ -47,21 +47,12 @@ const handleBack = () => {
   router.push({ name: 'PatientManagement' })
 }
 
-const handleDocumentUpload = (data) => {
-  console.log('Document uploaded:', data)
-  // Initialize documents object if it doesn't exist
-  if (!patientStore.currentPatient.documents) {
-    patientStore.currentPatient.documents = {}
-  }
-  // Store the preview in the component state
-  patientStore.currentPatient.documents[data.type] = data.preview
+const handleDocumentUploaded = (document) => {
+  console.log('Document uploaded:', document)
 }
 
-const handleDocumentDelete = (type) => {
-  console.log('Document deleted:', type)
-  if (patientStore.currentPatient.documents) {
-    patientStore.currentPatient.documents[type] = null
-  }
+const handleDocumentDeleted = (documentId) => {
+  console.log('Document deleted:', documentId)
 }
 </script>
 
@@ -89,7 +80,13 @@ const handleDocumentDelete = (type) => {
       <div class="patient-detail__header">
         <div class="patient-detail__header-left">
           <div class="patient-detail__avatar">
-            <v-icon size="64">mdi-account-circle</v-icon>
+            <img
+              v-if="patientStore.currentPatient.passport_photo_url"
+              :src="patientStore.currentPatient.passport_photo_url"
+              :alt="patientStore.currentPatient.name"
+              class="patient-detail__avatar-image"
+            />
+            <v-icon v-else size="64">mdi-account-circle</v-icon>
           </div>
           <div>
             <h1 class="patient-detail__name">{{ patientStore.currentPatient.name }}</h1>
@@ -131,11 +128,11 @@ const handleDocumentDelete = (type) => {
             </div>
             <div class="patient-detail__item">
               <span class="patient-detail__item-label">Gender</span>
-              <span class="patient-detail__item-value">{{ patientStore.currentPatient.gender || 'N/A' }}</span>
+              <span class="patient-detail__item-value">{{ getGenderLabel(patientStore.currentPatient.gender) }}</span>
             </div>
             <div class="patient-detail__item">
               <span class="patient-detail__item-label">Blood Type</span>
-              <span class="patient-detail__item-value">{{ patientStore.currentPatient.blood_type || 'N/A' }}</span>
+              <span class="patient-detail__item-value">{{ getBloodTypeLabel(patientStore.currentPatient.blood_type) }}</span>
             </div>
             <div class="patient-detail__item">
               <span class="patient-detail__item-label">Email</span>
@@ -238,11 +235,10 @@ const handleDocumentDelete = (type) => {
       </div>
 
       <!-- Document Upload Section -->
-      <PatientDocumentUpload
+      <DocumentUpload
         :patient-id="patientStore.currentPatient.id"
-        :documents="patientStore.currentPatient.documents"
-        @upload="handleDocumentUpload"
-        @delete="handleDocumentDelete"
+        @uploaded="handleDocumentUploaded"
+        @deleted="handleDocumentDeleted"
       />
 
       <!-- ID Card Section -->
@@ -323,6 +319,15 @@ const handleDocumentDelete = (type) => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+  border: 3px solid var(--color-white);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.patient-detail__avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .patient-detail__name {

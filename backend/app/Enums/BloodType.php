@@ -71,5 +71,27 @@ enum BloodType: int
     {
         return self::tryFrom($value)?->getDescription() ?? 'Unknown';
     }
+
+    /**
+     * Convert string value to enum integer
+     * Accepts: 'O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'
+     * Also accepts: 'O Positive', 'O Negative', etc.
+     */
+    public static function fromString(string $value): ?int
+    {
+        $normalized = strtoupper(str_replace(' ', '', $value));
+
+        return match ($normalized) {
+            'O+', 'OPOSITIVE' => self::O_POSITIVE->value,
+            'O-', 'ONEGATIVE' => self::O_NEGATIVE->value,
+            'A+', 'APOSITIVE' => self::A_POSITIVE->value,
+            'A-', 'ANEGATIVE' => self::A_NEGATIVE->value,
+            'B+', 'BPOSITIVE' => self::B_POSITIVE->value,
+            'B-', 'BNEGATIVE' => self::B_NEGATIVE->value,
+            'AB+', 'ABPOSITIVE' => self::AB_POSITIVE->value,
+            'AB-', 'ABNEGATIVE' => self::AB_NEGATIVE->value,
+            default => null,
+        };
+    }
 }
 

@@ -45,7 +45,13 @@ const formatDate = (date) => {
   <div class="patient-card">
     <div class="patient-card__header">
       <div class="patient-card__avatar">
-        <v-icon size="32">mdi-account-circle</v-icon>
+        <img
+          v-if="patient.passport_photo_url"
+          :src="patient.passport_photo_url"
+          :alt="patient.name"
+          class="patient-card__avatar-image"
+        />
+        <v-icon v-else size="32">mdi-account-circle</v-icon>
       </div>
       <div class="patient-card__title-section">
         <h3 class="patient-card__name">{{ patient.name || 'Unknown' }}</h3>
@@ -143,6 +149,13 @@ const formatDate = (date) => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.patient-card__avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .patient-card__title-section {

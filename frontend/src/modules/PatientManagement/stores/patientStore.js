@@ -50,7 +50,12 @@ export const usePatientStore = defineStore('patient', () => {
     loading.value = true
     error.value = null
     try {
-      const response = await client.post('/patients', patientData)
+      // Set proper headers for FormData
+      const config = patientData instanceof FormData
+        ? { headers: { 'Content-Type': 'multipart/form-data' } }
+        : {}
+
+      const response = await client.post('/patients', patientData, config)
       const newPatient = response.data.data || response.data
       patients.value.push(newPatient)
       currentPatient.value = newPatient
@@ -69,7 +74,17 @@ export const usePatientStore = defineStore('patient', () => {
     loading.value = true
     error.value = null
     try {
-      const response = await client.put(`/patients/${id}`, patientData)
+      // For FormData, we need to use POST with _method override since PUT doesn't support multipart
+      let response
+      if (patientData instanceof FormData) {
+        patientData.append('_method', 'PUT')
+        response = await client.post(`/patients/${id}`, patientData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        })
+      } else {
+        response = await client.put(`/patients/${id}`, patientData)
+      }
+
       const updatedPatient = response.data.data || response.data
       const index = patients.value.findIndex(p => p.id === id)
       if (index !== -1) {

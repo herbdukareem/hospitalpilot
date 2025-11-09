@@ -7,6 +7,7 @@ use App\Enums\PatientGender;
 use App\Enums\PatientStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class Patient extends Model
 {
@@ -19,6 +20,7 @@ class Patient extends Model
         'mrn',
         'name',
         'email',
+        'passport_photo',
         'phone',
         'date_of_birth',
         'gender',
@@ -100,5 +102,17 @@ class Patient extends Model
         }
 
         return $this->date_of_birth->age;
+    }
+
+    /**
+     * Get the full URL for the passport photo
+     */
+    public function getPassportPhotoUrlAttribute()
+    {
+        if (!$this->passport_photo) {
+            return null;
+        }
+
+        return Storage::url($this->passport_photo);
     }
 }

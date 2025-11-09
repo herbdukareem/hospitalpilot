@@ -51,5 +51,19 @@ enum PatientGender: int
     {
         return self::tryFrom($value)?->getDescription() ?? 'Unknown';
     }
+
+    /**
+     * Convert string value to enum integer
+     * Accepts: 'male', 'female', 'other' (case-insensitive)
+     */
+    public static function fromString(string $value): ?int
+    {
+        return match (strtolower($value)) {
+            'male', 'm' => self::MALE->value,
+            'female', 'f' => self::FEMALE->value,
+            'other', 'o' => self::OTHER->value,
+            default => null,
+        };
+    }
 }
 

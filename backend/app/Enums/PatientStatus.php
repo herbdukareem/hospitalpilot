@@ -63,5 +63,19 @@ enum PatientStatus: int
     {
         return self::tryFrom($value)?->getDescription() ?? 'Unknown';
     }
+
+    /**
+     * Convert string value to enum integer
+     * Accepts: 'active', 'inactive', 'archived' (case-insensitive)
+     */
+    public static function fromString(string $value): ?int
+    {
+        return match (strtolower($value)) {
+            'active' => self::ACTIVE->value,
+            'inactive' => self::INACTIVE->value,
+            'archived' => self::ARCHIVED->value,
+            default => null,
+        };
+    }
 }
 
